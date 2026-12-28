@@ -1,0 +1,23 @@
+@page "/gkd/dogrulama"
+@model OtpModel
+@{ ViewData["Title"] = "Doğrulama"; }
+
+<h1>Telefonuna gelen şifreyi gir</h1>
+<p>Tek kullanımlık şifre 2 dakika geçerlidir.</p>
+
+@if (Model.DemoOtp is { } otp)
+{
+    <div class="notice">Demo SMS: şifren <strong id="demo-otp">@otp</strong></div>
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="notice error" role="alert" asp-validation-summary="All"></div>
+}
+
+<form method="post">
+    <label class="field">Tek kullanımlık şifre
+        <input asp-for="Otp" value="" inputmode="numeric" autocomplete="one-time-code" required maxlength="6" pattern="[0-9]{6}">
+    </label>
+    <button>Doğrula</button>
+</form>

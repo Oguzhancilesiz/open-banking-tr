@@ -1,0 +1,19 @@
+@inject Microsoft.Extensions.Options.IOptions<TppOptions> Tpp
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] | @Tpp.Value.Name</title>
+    <link rel="stylesheet" href="~/site.css">
+</head>
+<body>
+    <header class="top">
+        <div class="brand"><span class="logo" aria-hidden="true">₺</span>@Tpp.Value.Name</div>
+        <span class="badge">Demo ortamı, gerçek hesap bilgisi içermez</span>
+    </header>
+    <main class="card">
+        @RenderBody()
+    </main>
+</body>
+</html>

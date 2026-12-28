@@ -1,0 +1,51 @@
+@page "/gkd/onay"
+@model ApproveModel
+@{ ViewData["Title"] = "Paylaşım onayı"; }
+
+@if (Model.Consent is not { } consent)
+{
+    <h1>Bu istek artık geçerli değil</h1>
+    <p>Onay süresi (5 dakika) dolmuş olabilir. Uygulamaya dönüp yeniden başlat.</p>
+    return;
+}
+
+<h1>@Model.TppName ile paylaşımı onayla</h1>
+<p class="muted">Yalnız görüntüleme izni verirsin. Bu izinle hesabından para çıkışı yapılamaz.</p>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="notice error" role="alert" asp-validation-summary="All"></div>
+}
+
+<h2>Paylaşılacak bilgiler</h2>
+<ul class="plain">
+    @foreach (var permission in consent.Permissions)
+    {
+        <li>@IzinTur.Aciklamalar[permission]</li>
+    }
+</ul>
+<p class="muted">
+    @if (consent.TransactionsFrom is { } from && consent.TransactionsTo is { } to)
+    {
+        <span>İşlem aralığı: @OhvpsTime.ToTurkey(from).ToString("dd.MM.yyyy") - @OhvpsTime.ToTurkey(to).ToString("dd.MM.yyyy").</span>
+    }
+    İzin @OhvpsTime.ToTurkey(consent.AccessUntil).ToString("dd.MM.yyyy") tarihinde kendiliğinden biter. İstediğin zaman "Rızalarım" ekranından iptal edebilirsin.
+</p>
+
+<form method="post">
+    <h2>Hangi hesapları paylaşmak istiyorsun?</h2>
+    @foreach (var account in Model.Accounts)
+    {
+        <label class="option">
+            <input type="checkbox" name="AccountIds" value="@account.Id">
+            <span>
+                <strong>@(account.Nickname ?? account.ProductName)</strong> (@account.Currency)
+                <span class="iban muted">@account.Iban</span>
+            </span>
+        </label>
+    }
+    <div class="actions">
+        <button asp-page-handler="Approve">Onayla ve paylaş</button>
+        <button asp-page-handler="Reject" class="secondary">Vazgeç</button>
+    </div>
+</form>

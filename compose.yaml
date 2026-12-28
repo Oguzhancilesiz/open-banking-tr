@@ -1,0 +1,79 @@
+name: open-banking-tr
+
+x-app: &app
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: openbanking
+      # Yalnız yerel demo; port dışarıya kapalıdır (127.0.0.1). / Local demo only, bound to 127.0.0.1.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-demo-only}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d openbanking"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Anahtarları ilk açılışta üretir. / Generates the keys on first start.
+  secrets:
+    image: alpine/openssl
+    entrypoint: ["/bin/sh", "/init-secrets.sh", "/bank", "/tpp"]
+    environment:
+      OWNER: "1654:1654"
+    volumes:
+      - ./scripts/init-secrets.sh:/init-secrets.sh:ro
+      - bank-secrets:/bank
+      - tpp-secrets:/tpp
+
+  bank:
+    <<: *app
+    build: { context: ., target: bank }
+    depends_on:
+      db: { condition: service_healthy }
+      secrets: { condition: service_completed_successfully }
+    environment:
+      ConnectionStrings__Bank: Host=db;Database=openbanking;Username=postgres;Password=${POSTGRES_PASSWORD:-local-demo-only}
+      Bank__PublicBaseUrl: http://localhost:5001
+      Bank__SecretsPath: /secrets
+      Bank__DataProtectionPath: /data
+      Bank__MigrateOnStartup: "true"
+      Bank__SeedDemoData: "true"
+      Bank__ShowOtpOnScreen: "true"
+      Bank__Tpps__0__Code: "9901"
+      Bank__Tpps__0__Name: Hesap Cüzdanı
+      Bank__Tpps__0__ClientId: hesap-cuzdani
+      Bank__Tpps__0__Roles__0: hesap_bilgisi
+      Bank__Tpps__0__RedirectUris__0: http://localhost:5002/baglan/donus
+    ports: ["127.0.0.1:5001:8080"]
+    volumes:
+      - bank-secrets:/secrets:ro
+      - bank-data:/data
+
+  tpp:
+    <<: *app
+    build: { context: ., target: tpp }
+    depends_on: [bank]
+    environment:
+      Tpp__PublicBaseUrl: http://localhost:5002
+      Tpp__BankApiUrl: http://bank:8080
+      Tpp__SecretsPath: /secrets
+      Tpp__DataProtectionPath: /data
+    ports: ["127.0.0.1:5002:8080"]
+    volumes:
+      - tpp-secrets:/secrets:ro
+      - tpp-data:/data
+
+volumes:
+  db:
+  bank-secrets:
+  tpp-secrets:
+  bank-data:
+  tpp-data:

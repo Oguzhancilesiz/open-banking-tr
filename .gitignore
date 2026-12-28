@@ -1,0 +1,14 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+TestResults/
+coverage/
+
+# Anahtarlar ve sırlar asla repoya girmez / keys and secrets never enter the repo
+.secrets/
+*.pem
+*.sha256
+.env

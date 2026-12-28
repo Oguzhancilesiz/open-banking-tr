@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenBankingTr.Bank/OpenBankingTr.Bank.csproj" />
+    <Project Path="src/OpenBankingTr.Protocol/OpenBankingTr.Protocol.csproj" />
+    <Project Path="src/OpenBankingTr.Tpp/OpenBankingTr.Tpp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenBankingTr.IntegrationTests/OpenBankingTr.IntegrationTests.csproj" />
+    <Project Path="tests/OpenBankingTr.UnitTests/OpenBankingTr.UnitTests.csproj" />
+  </Folder>
+</Solution>

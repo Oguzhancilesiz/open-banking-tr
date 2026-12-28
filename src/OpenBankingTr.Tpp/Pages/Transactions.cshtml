@@ -1,0 +1,37 @@
+@page "/hesap/{hspRef}"
+@model TransactionsModel
+@{ ViewData["Title"] = "Hareketler"; }
+
+<p><a asp-page="/Index">Hesaplarıma dön</a></p>
+<h1>Son @Model.Days günün hareketleri</h1>
+
+@if (Model.Message is { } message)
+{
+    <div class="notice error" role="alert">@message</div>
+}
+else if (Model.Items.Count == 0)
+{
+    <div class="notice">Bu dönemde hareket yok.</div>
+}
+
+@foreach (var item in Model.Items)
+{
+    var incoming = item.IslTml.BrcAlc == BrcAlc.Alacak;
+    <div class="row">
+        <span>
+            <strong>@(item.IslDty?.KrsTrf?.KrsUnvan ?? item.IslDty?.IslAcklm ?? item.IslTml.IslTur)</strong><br>
+            <span class="muted">
+                @item.IslTml.IslGrckZaman.ToString("dd.MM.yyyy HH:mm")@(item.IslDty is { KrsTrf.KrsUnvan: not null } detail ? $", {detail.IslAcklm}" : "")
+            </span>
+        </span>
+        <span>
+            <span class="amount @(incoming ? "in" : "")">@(incoming ? "+" : "-")@Display.Amount(item.IslTml.IslTtr) @item.IslTml.PrBrm</span><br>
+            <span class="muted">Bakiye @Display.Amount(item.IslTml.GnclBky)</span>
+        </span>
+    </div>
+}
+
+<nav class="pager" aria-label="Sayfalar">
+    <span>@if (Model.PageNo > 1) { <a asp-route-syfNo="@(Model.PageNo - 1)">Daha yeni</a> }</span>
+    <span>@if (Model.HasNext) { <a asp-route-syfNo="@(Model.PageNo + 1)">Daha eski</a> }</span>
+</nav>

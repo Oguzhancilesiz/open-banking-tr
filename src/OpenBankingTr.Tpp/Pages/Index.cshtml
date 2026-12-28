@@ -1,0 +1,69 @@
+@page "/"
+@model IndexModel
+@{ ViewData["Title"] = "Hesaplarım"; }
+
+@if (Model.Message is { } message)
+{
+    <div class="notice error" role="alert">@message</div>
+}
+
+@if (Model.Link is { IsConnected: true } link)
+{
+    <h1>Hesaplarım</h1>
+    <p class="muted">@Model.BankName bağlı. İzin @OhvpsTime.ToTurkey(link.AccessUntil).ToString("dd.MM.yyyy") tarihinde biter.</p>
+
+    @foreach (var (account, balance) in Model.Accounts)
+    {
+        <a class="row" asp-page="/Transactions" asp-route-hspRef="@account.HspTml.HspRef">
+            <span>
+                <strong>@(account.HspTml.KisaAd ?? account.HspTml.HspUrunAdi)</strong>
+                <span class="iban muted">@account.HspTml.HspNo</span>
+            </span>
+            @if (balance is not null)
+            {
+                <span>
+                    <span class="amount">@Display.Amount(balance.BkyTtr) @balance.PrBrm</span>
+                    @if (balance.KrdHsp is { } overdraft)
+                    {
+                        <br><span class="muted">Limit @Display.Amount(overdraft.KulKrdTtr)</span>
+                    }
+                </span>
+            }
+        </a>
+    }
+
+    <form method="post" asp-page-handler="Disconnect" class="actions">
+        <button class="danger">Banka bağlantısını kaldır</button>
+    </form>
+    return;
+}
+
+<h1>Bankandaki hesapları tek yerde gör</h1>
+<p>Seni bankanın kendi sayfasına yönlendireceğiz. Parolanı yalnız bankaya yazarsın, biz görmeyiz.</p>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="notice error" role="alert" asp-validation-summary="All"></div>
+}
+
+<form method="post" asp-page-handler="Connect">
+    <fieldset>
+        <legend>Hangi hesapları bağlayacaksın?</legend>
+        <label class="option"><input type="radio" asp-for="CustomerType" value="B"> <span>Bireysel hesaplarım</span></label>
+        <label class="option"><input type="radio" asp-for="CustomerType" value="K"> <span>Şirket hesapları</span></label>
+    </fieldset>
+    <label class="field">T.C. kimlik numarası
+        <input asp-for="NationalId" inputmode="numeric" required maxlength="11" pattern="[0-9]{11}">
+    </label>
+    <label class="field">Vergi numarası (yalnız şirket hesapları için)
+        <input asp-for="TaxNo" inputmode="numeric" maxlength="10" pattern="[0-9]{10}">
+    </label>
+    <label class="field">İzin süresi
+        <select asp-for="Months">
+            <option value="1">1 ay</option>
+            <option value="3">3 ay</option>
+            <option value="6">6 ay</option>
+        </select>
+    </label>
+    <button>@Model.BankName hesabımı bağla</button>
+</form>

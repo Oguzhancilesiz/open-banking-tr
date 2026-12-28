@@ -1,0 +1,35 @@
+@page "/gkd/giris"
+@model LoginModel
+@{ ViewData["Title"] = "Giriş"; }
+
+@if (Model.IsConsentUnavailable)
+{
+    <h1>Bu bağlantı artık geçerli değil</h1>
+    <p>Rıza isteğinin süresi dolmuş ya da istek iptal edilmiş olabilir. Hesabını bağlamak istediğin uygulamaya dönüp yeniden başlat.</p>
+    return;
+}
+
+<h1>Giriş yap</h1>
+@if (Model.TppName is { } tpp)
+{
+    <p><strong>@tpp</strong> hesap bilgilerine erişmek istiyor. Neyi paylaşacağına giriş yaptıktan sonra sen karar vereceksin.</p>
+}
+else
+{
+    <p>Hesap bilgilerini paylaştığın uygulamaları görmek ve yönetmek için giriş yap.</p>
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="notice error" role="alert" asp-validation-summary="All"></div>
+}
+
+<form method="post">
+    <label class="field">Müşteri numarası
+        <input asp-for="CustomerNo" inputmode="numeric" autocomplete="username" required maxlength="30">
+    </label>
+    <label class="field">Parola
+        <input asp-for="Password" type="password" autocomplete="current-password" required maxlength="100">
+    </label>
+    <button>Devam et</button>
+</form>

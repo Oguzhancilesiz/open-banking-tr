@@ -1,0 +1,30 @@
+@page "/rizalarim"
+@model ConsentsModel
+@{ ViewData["Title"] = "Rızalarım"; }
+
+<h1>Rızalarım</h1>
+<p>Hesap bilgilerini paylaştığın uygulamalar. İptal ettiğin anda erişim kesilir.</p>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="notice">Şu anda bilgilerini paylaştığın bir uygulama yok.</div>
+}
+
+@foreach (var item in Model.Items)
+{
+    <section class="item">
+        <strong>@Model.TppName(item.TppCode)</strong>
+        <div class="muted">
+            @item.AccountIds.Length hesap, @OhvpsTime.ToTurkey(item.AccessUntil).ToString("dd.MM.yyyy") tarihine kadar
+            @(item.IsCorporate ? "(kurumsal)" : "")
+        </div>
+        <form method="post" asp-page-handler="Cancel">
+            <input type="hidden" name="id" value="@item.Id">
+            <button class="danger">Paylaşımı iptal et</button>
+        </form>
+    </section>
+}
+
+<form method="post" asp-page-handler="Logout" class="actions">
+    <button class="secondary">Çıkış yap</button>
+</form>
